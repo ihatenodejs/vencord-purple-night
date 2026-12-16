@@ -1,0 +1,16 @@
+# OS & Editor
+.DS_Store
+*.swp
+*.swo
+
+# Node / Test artifacts
+node_modules/
+test-results/
+.tmp/
+*.log
+
+# External agent skills managed via `bunx skills` excl. custom skills
+skills-lock.json
+.agents/skills/*
+!.agents/skills/discord-theme-testing/
+!.agents/skills/discord-theme-testing/**

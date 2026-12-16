@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="visual-refresh theme-dark theme-darker">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discord theme harness</title>
+<style>
+/* Token defaults copy Discord's dark Visual Refresh so the fixture reads like the real app before any theme loads. */
+:root {
+  color-scheme: dark;
+  --background-base-lowest: #0b0b0d;
+  --background-base-lower: #121214;
+  --background-base-low: #1a1a1e;
+  --background-surface-high: #22232a;
+  --background-surface-higher: #2b2d33;
+  --background-surface-highest: #313338;
+  --chat-background-default: #313338;
+  --chat-border-default: rgba(255, 255, 255, 0.08);
+  --text-strong: #f2f3f5;
+  --text-default: #dbdee1;
+  --text-subtle: #b9c0c9;
+  --text-muted: #a4abb5;
+  --text-brand: #a496ff;
+  --text-link: #00a8fc;
+  --mention-foreground: #dee0fc;
+  --mention-background: rgba(88, 101, 242, 0.3);
+  --channels-default: #a4abb5;
+  --brand-500: #5865f2;
+  --brand-560: #4752c4;
+  --control-primary-background-default: #5865f2;
+  --control-primary-background-hover: #4752c4;
+  --control-primary-text-default: #ffffff;
+  --control-secondary-background-default: #4e5058;
+  --control-secondary-background-hover: #6d6f78;
+  --control-secondary-text-default: #ffffff;
+  --control-border-default: #8a8d96;
+  --control-danger-background-default: #da373c;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --status-online: #23a55a;
+  --status-idle: #f0b232;
+  --status-dnd: #f23f43;
+  --status-offline: #80848e;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --shadow-elevation: 0 8px 16px rgba(0, 0, 0, 0.24);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.375;
+  color: var(--text-default);
+  background: var(--background-base-lowest);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: var(--text-link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Keyboard users get the ring on every painted focus target, mouse clicks stay clean. */
+:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.4); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+#app-mount {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Wallpaper layer sits behind every panel so translucent surfaces composite over it. */
+.bg_960b31 {
+  position: absolute;
+  inset: 0;
+  background-color: var(--background-base-lowest);
+  background-size: cover;
+  background-position: center;
+}
+
+.app_ea7e65 {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 240px minmax(0, 1fr) 240px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "guilds sidebar chat members"
+    "guilds panels chat members";
+  height: 100%;
+  min-height: 0;
+}
+
+.guilds_c65c1e {
+  grid-area: guilds;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  background-color: var(--background-base-lowest);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.guild_7a1c2e {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background-color: var(--background-surface-high);
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-radius 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.guild_7a1c2e:hover { border-radius: var(--radius-md); color: var(--text-strong); }
+
+.guild_7a1c2e[aria-current="true"] {
+  border-radius: var(--radius-md);
+  background-color: var(--brand-500);
+  color: var(--control-primary-text-default);
+}
+
+/* Active guild marker, the one focal point in the rail. */
+.guild_7a1c2e[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 12px;
+  width: 4px;
+  height: 24px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--text-strong);
+}
+
+.numberBadge_e3a1c0 {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--control-danger-background-default);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.sidebar_e031be {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--background-base-lower);
+  border-top-left-radius: var(--radius-md);
+}
+
+.sidebarHeader_c1f2d3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebarTitle_e4b5a6 {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chevronButton_a1b2c3 {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 1;
+}
+.chevronButton_a1b2c3:hover { color: var(--text-strong); background-color: var(--background-surface-high); }
+
+.searchBar_f6a7b8 {
+  margin: 8px 8px 0;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--background-base-lowest);
+  border: 1px solid transparent;
+}
+
+.searchBar_f6a7b8:focus-within { border-color: var(--control-border-default); }
+
+.searchInput_d9e0f1 {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--text-default);
+  font-size: 14px;
+}
+.searchInput_d9e0f1::placeholder { color: var(--text-muted); }
+.searchInput_d9e0f1:focus-visible { outline: 2px solid var(--text-brand); outline-offset: 0; }
+
+.channelList_g2h3i4 {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 8px 16px;
+}
+
+.categoryHeader_j5k6l7 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 4px 4px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.categoryHeader_j5k6l7:hover { color: var(--text-strong); }
+
+.channelItem_m8n9o0 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--channels-default);
+  font-size: 16px;
+  text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.channelItem_m8n9o0:hover { background-color: var(--background-surface-high); color: var(--text-default); }
+
+.channelItem_m8n9o0[aria-current="true"] {
+  background-color: var(--background-surface-higher);
+  color: var(--text-strong);
+  font-weight: 500;
+}
+
+.channelItem_m8n9o0[data-unread="true"] { color: var(--text-strong); font-weight: 500; }
+.channelItem_m8n9o0[data-muted="true"] { color: var(--text-muted); }
+
+.channelIcon_p1q2r3 { color: var(--text-muted); font-size: 16px; width: 16px; text-align: center; }
+.channelItem_m8n9o0[aria-current="true"] .channelIcon_p1q2r3 { color: var(--text-strong); }
+
+.channelName_s4t5u6 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.numberBadge_t7u8v9 {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: var(--control-danger-background-default);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.emptyRow_w0x1y2 {
+  padding: 12px 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.panels_a12345 {
+  grid-area: panels;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 8px;
+  background-color: var(--background-base-lowest);
+  border-top-left-radius: 0;
+}
+
+.userPanel_b2c3d4 {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.userPanel_b2c3d4:hover { background-color: var(--background-surface-high); }
+
+.avatar_e5f6g7 {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--brand-560);
+}
+
+.avatarLarge_h8i9j0 { width: 80px; height: 80px; font-size: 28px; border: 5px solid var(--background-surface-higher); }
+
+.statusDot_k1l2m3 {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--background-base-lower);
+  background-color: var(--status-online);
+}
+.statusDot_k1l2m3[data-status="idle"] { background-color: var(--status-idle); }
+.statusDot_k1l2m3[data-status="dnd"] { background-color: var(--status-dnd); }
+.statusDot_k1l2m3[data-status="offline"] { background-color: var(--status-offline); }
+
+.userName_n4o5p6 { font-size: 14px; font-weight: 600; color: var(--text-strong); line-height: 1.2; }
+.userTag_q7r8s9 { font-size: 12px; color: var(--text-muted); line-height: 1.2; }
+
+/* Text stands in for Discord glyphs, so these keep a 32px floor and grow instead of overflowing. */
+.iconButton_t0u1v2 {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  display: grid;
+  place-items: center;
+  color: var(--text-subtle);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.iconButton_t0u1v2:hover { background-color: var(--background-surface-high); color: var(--text-strong); }
+.iconButton_t0u1v2[aria-pressed="true"] { color: var(--text-brand); background-color: var(--background-surface-higher); }
+
+.chat_a7d72e {
+  grid-area: chat;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--chat-background-default);
+}
+
+.headerBar_b7d421 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+  flex: none;
+  border-bottom: 1px solid var(--chat-border-default);
+}
+
+.title_c2d3e4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.titleDivider_f5g6h7 { width: 1px; height: 24px; background-color: var(--border-strong); }
+
+.titleTopic_i8j9k0 {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.messages_l1m2n3 {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 0 8px;
+}
+
+.messages_l1m2n3[data-compact="true"] .message_o4p5q6 { padding-top: 0; padding-bottom: 0; }
+.messages_l1m2n3[data-compact="true"] .markup_r7s8t9 { font-size: 14px; }
+
+.divider_u0v1w2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-weight: 600;
+}
+.divider_u0v1w2::after { content: ""; flex: 1; height: 1px; background-color: var(--control-danger-background-default); }
+
+.systemMessage_x3y4z5 {
+  padding: 4px 16px 4px 72px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.message_o4p5q6 {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 16px;
+  position: relative;
+}
+.message_o4p5q6:hover { background-color: var(--background-surface-high); }
+
+.messageHeader_a6b7c8 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.messageAuthor_d9e0f1 { font-size: 16px; font-weight: 600; color: var(--text-strong); }
+
+.botTag_g2h3i4 {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-500);
+  color: var(--control-primary-text-default);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.timestamp_j5k6l7 { font-size: 12px; color: var(--text-muted); }
+
+.markup_r7s8t9 {
+  font-size: 16px;
+  color: var(--text-default);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.replyLink_s4t5u6 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.replyLink_s4t5u6:hover { color: var(--text-strong); }
+
+.mention_t7u8v9 {
+  padding: 0 2px;
+  border-radius: 3px;
+  background-color: var(--mention-background);
+  color: var(--mention-foreground);
+  font-weight: 500;
+}
+
+.inlineCode_w0x1y2 {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: var(--background-base-low);
+  color: var(--text-default);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.spoiler_a1b2c3 {
+  padding: 0 2px;
+  border-radius: 3px;
+  background-color: var(--background-surface-highest);
+  color: transparent;
+  cursor: pointer;
+}
+.spoiler_a1b2c3[aria-expanded="true"] { background-color: var(--background-base-low); color: var(--text-default); }
+
+.codeBlock_d4e5f6 {
+  margin-top: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--background-base-low);
+  overflow: hidden;
+}
+
+.codeBlockHeader_g7h8i9 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background-color: var(--background-surface-highest);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.copyButton_j0k1l2 { font-size: 12px; color: var(--text-subtle); }
+.copyButton_j0k1l2:hover { color: var(--text-strong); }
+
+.codeBlockBody_m3n4o5 {
+  margin: 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  color: var(--text-default);
+}
+
+.reactionRow_p6q7r8 { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+
+.reaction_s9t0u1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background-color: var(--background-surface-higher);
+  color: var(--text-subtle);
+  font-size: 13px;
+}
+.reaction_s9t0u1:hover { border-color: var(--control-border-default); }
+.reaction_s9t0u1[aria-pressed="true"] {
+  background-color: var(--mention-background);
+  border-color: var(--text-brand);
+  color: var(--text-strong);
+}
+
+.embedWrapper_v2w3x4 {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr);
+  border-radius: var(--radius-sm);
+  background-color: var(--background-surface-higher);
+  overflow: hidden;
+  max-width: 480px;
+}
+
+.embedBar_y5z6a7 { background-color: var(--brand-500); }
+
+.embedBody_b8c9d0 { padding: 10px 12px; }
+
+.embedAuthor_c1d2e3 { font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.embedTitle_e4f5g6 { font-size: 15px; font-weight: 600; color: var(--text-link); }
+.embedDescription_h7i8j9 { font-size: 14px; color: var(--text-default); margin-top: 4px; }
+.embedFields_k0l1m2 { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+.embedFieldName_n3o4p5 { font-size: 12px; font-weight: 700; color: var(--text-strong); }
+.embedFieldValue_q6r7s8 { font-size: 13px; color: var(--text-subtle); }
+.embedFooter_t9u0v1 { margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+
+.attachment_w2x3y4 {
+  margin-top: 6px;
+  width: 320px;
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+.attachment_w2x3y4 img { display: block; width: 100%; height: auto; }
+.attachmentCaption_z5a6b7 { padding: 6px 10px; font-size: 13px; color: var(--text-muted); }
+
+.typing_c8d9e0 {
+  flex: none;
+  height: 22px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.channelTextArea_f1g2h3 {
+  flex: none;
+  margin: 0 16px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--background-surface-high);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+.channelTextArea_f1g2h3:focus-within { border-color: var(--control-border-default); }
+
+.attachChip_i4j5k6 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 0;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.attachChip_i4j5k6[hidden] { display: none; }
+
+.composerRow_l7m8n9 {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.composerInput_o0p1q2 {
+  flex: 1;
+  min-width: 0;
+  max-height: 144px;
+  resize: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-default);
+  font-size: 16px;
+  line-height: 1.375;
+  padding: 4px 0;
+}
+.composerInput_o0p1q2::placeholder { color: var(--text-muted); }
+.composerInput_o0p1q2:focus-visible { outline: 2px solid var(--text-brand); outline-offset: 2px; }
+
+.lookFilled_r3s4t5.colorBrand_r3s4t5,
+.lookFilled_u6v7w8.colorPrimary_u6v7w8,
+.lookOutlined_u6v7w8.colorBrand_u6v7w8 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-width: 64px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.lookFilled_r3s4t5.colorBrand_r3s4t5 {
+  background-color: var(--control-primary-background-default);
+  color: var(--control-primary-text-default);
+  border: 1px solid transparent;
+}
+.lookFilled_r3s4t5.colorBrand_r3s4t5:hover { background-color: var(--control-primary-background-hover); }
+.lookFilled_r3s4t5.colorBrand_r3s4t5:disabled {
+  background-color: var(--background-surface-higher);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.lookFilled_u6v7w8.colorPrimary_u6v7w8 {
+  background-color: var(--control-secondary-background-default);
+  color: var(--control-secondary-text-default);
+  border: 1px solid transparent;
+}
+.lookFilled_u6v7w8.colorPrimary_u6v7w8:hover { background-color: var(--control-secondary-background-hover); }
+
+/* An outline button leaves its surface clear, so border and label carry the affordance alone. */
+.lookOutlined_u6v7w8.colorBrand_u6v7w8 {
+  background-color: transparent;
+  color: var(--text-brand);
+  border: 1px solid var(--control-border-default);
+}
+
+.dangerButton_x9y0z1 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--control-danger-background-default);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.members_c8b8b8 {
+  grid-area: members;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--background-base-lower);
+  padding: 12px 8px 16px;
+  border-top-right-radius: var(--radius-md);
+}
+
+.members_c8b8b8[hidden] { display: none; }
+
+.memberGroup_a2b3c4 {
+  padding: 8px 8px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.memberRow_d5e6f7 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  color: var(--text-subtle);
+  font-size: 15px;
+}
+.memberRow_d5e6f7:hover { background-color: var(--background-surface-high); color: var(--text-default); }
+.memberRow_d5e6f7[data-status="offline"] { color: var(--text-muted); }
+.memberRow_d5e6f7 .avatar_e5f6g7 { width: 32px; height: 32px; font-size: 12px; }
+
+.memberName_g8h9i0 {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.memberActivity_j1k2l3 { font-size: 12px; color: var(--text-muted); }
+
+.overlayBackdrop_m4n5o6 {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.overlayBackdrop_m4n5o6[hidden] { display: none; }
+
+.root_p7q8r9 {
+  width: 440px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  background-color: var(--background-surface-highest);
+  box-shadow: var(--shadow-elevation);
+  border: 1px solid var(--border-strong);
+}
+
+.dialogHeader_s0t1u2 {
+  padding: 16px 16px 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.dialogBody_v3w4x5 { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.dialogFooter_y6z7a8 {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: var(--background-surface-high);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.settingRow_b9c0d1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settingText_e2f3g4 { font-size: 15px; color: var(--text-default); }
+.settingHint_h5i6j7 { font-size: 13px; color: var(--text-muted); }
+
+.switch_k8l9m0 {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background-color: var(--background-base-lowest);
+  border: 1px solid var(--control-border-default);
+}
+.switch_k8l9m0::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--text-subtle);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.switch_k8l9m0[aria-checked="true"] { background-color: var(--control-primary-background-default); }
+.switch_k8l9m0[aria-checked="true"]::after { transform: translateX(16px); background-color: #ffffff; }
+
+.popout_n1o2p3 {
+  position: fixed;
+  top: 96px;
+  right: 264px;
+  z-index: 90;
+  width: 300px;
+  border-radius: var(--radius-md);
+  background-color: var(--background-surface-highest);
+  box-shadow: var(--shadow-elevation);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.popout_n1o2p3[hidden] { display: none; }
+
+.popoutBanner_q4r5s6 {
+  height: 60px;
+  background-image: linear-gradient(120deg, var(--brand-560), var(--brand-500));
+}
+
+.popoutAvatarRow_t7u8v9 {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 12px;
+  margin-top: -36px;
+}
+
+.popoutBody_v0w1x2 { padding: 8px 12px 12px; }
+
+.popoutName_y3z4a5 { font-size: 18px; font-weight: 600; color: var(--text-strong); }
+.popoutTag_b6c7d8 { font-size: 13px; color: var(--text-muted); }
+
+.tabList_e9f0g1 {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tab_h2i3j4 {
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-subtle);
+  border-bottom: 2px solid transparent;
+}
+.tab_h2i3j4:hover { color: var(--text-default); }
+.tab_h2i3j4[aria-selected="true"] { color: var(--text-strong); border-bottom-color: var(--text-brand); }
+
+.tabPanel_k5l6m7 { font-size: 14px; color: var(--text-default); }
+.tabPanel_k5l6m7[hidden] { display: none; }
+.tabPanel_k5l6m7 .roleChip_n8o9p0 {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px 4px 0;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-strong);
+  font-size: 12px;
+  color: var(--text-default);
+}
+
+.emojiPicker_q1r2s3 {
+  position: absolute;
+  bottom: 56px;
+  right: 56px;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: repeat(4, 36px);
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background-color: var(--background-surface-highest);
+  box-shadow: var(--shadow-elevation);
+  border: 1px solid var(--border-strong);
+}
+.emojiPicker_q1r2s3[hidden] { display: none; }
+
+.emojiButton_t4u5v6 { width: 36px; height: 36px; border-radius: var(--radius-sm); font-size: 18px; }
+.emojiButton_t4u5v6:hover { background-color: var(--background-surface-high); }
+
+.visuallyHidden_w7x8y9 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="app-mount" class="appMount_ea7e65">
+  <div class="bg_960b31" aria-hidden="true"></div>
+
+  <div class="app_ea7e65">
+    <nav class="guilds_c65c1e" aria-label="Servers" id="guilds"></nav>
+
+    <div class="sidebar_e031be">
+      <div class="sidebarHeader_c1f2d3">
+        <h1 class="sidebarTitle_e4b5a6" id="guild-name">Night Shift</h1>
+        <button class="chevronButton_a1b2c3" id="collapse-all" aria-expanded="true" aria-label="Collapse all categories">▾</button>
+      </div>
+      <div class="searchBar_f6a7b8">
+        <input class="searchInput_d9e0f1" id="channel-search" type="search" placeholder="Find a channel" aria-label="Find a channel">
+      </div>
+      <div class="channelList_g2h3i4" id="channels"></div>
+    </div>
+
+    <div class="panels_a12345">
+      <button class="userPanel_b2c3d4" id="user-panel" aria-haspopup="dialog">
+        <span class="avatar_e5f6g7">YO
+          <span class="statusDot_k1l2m3" data-status="online" aria-hidden="true"></span>
+        </span>
+        <span>
+          <span class="userName_n4o5p6">you</span><br>
+          <span class="userTag_q7r8s9" id="self-status">Online</span>
+        </span>
+      </button>
+      <button class="iconButton_t0u1v2" id="self-mute" aria-pressed="false" aria-label="Mute microphone">Mic</button>
+      <button class="iconButton_t0u1v2" id="self-deafen" aria-pressed="false" aria-label="Deafen">Head</button>
+      <button class="iconButton_t0u1v2" id="open-settings" aria-haspopup="dialog" aria-label="User settings">Gear</button>
+    </div>
+
+    <main class="chat_a7d72e">
+      <header class="headerBar_b7d421 title_b7d421">
+        <h2 class="title_c2d3e4"><span aria-hidden="true">#</span><span id="chat-title">general</span></h2>
+        <span class="titleDivider_f5g6h7" aria-hidden="true"></span>
+        <p class="titleTopic_i8j9k0" id="chat-topic">Purple night desk: window light, shipped builds, late coffee.</p>
+        <button class="iconButton_t0u1v2" id="toggle-members" aria-pressed="true" aria-label="Show member list">People</button>
+        <button class="iconButton_t0u1v2" id="focus-search" aria-label="Search channels">Find</button>
+      </header>
+
+      <div class="scroller_l1m2n3 messages_l1m2n3" id="messages" data-compact="false" aria-live="polite" aria-label="Messages"></div>
+
+      <div class="typing_c8d9e0">shift is typing...</div>
+
+      <div class="channelTextArea_f1g2h3 channeltextarea_f1g2h3">
+        <div class="attachChip_i4j5k6" id="attach-chip" hidden>
+          <span id="attach-name"></span>
+          <button class="copyButton_j0k1l2" id="attach-remove">Remove</button>
+        </div>
+        <div class="composerRow_l7m8n9">
+          <button class="iconButton_t0u1v2" id="attach-open" aria-label="Upload a file">+</button>
+          <input type="file" id="attach-input" class="visuallyHidden_w7x8y9" tabindex="-1" aria-hidden="true">
+          <label class="visuallyHidden_w7x8y9" for="composer-input">Message</label>
+          <textarea class="composerInput_o0p1q2" id="composer-input" rows="1" placeholder="Message #general"></textarea>
+          <button class="iconButton_t0u1v2" id="open-emoji" aria-haspopup="true" aria-expanded="false" aria-label="Pick an emoji">:)</button>
+          <button class="lookFilled_r3s4t5 colorBrand_r3s4t5" id="send-message" disabled>Send</button>
+        </div>
+        <div class="emojiPicker_q1r2s3" id="emoji-picker" role="listbox" aria-label="Emoji" hidden></div>
+      </div>
+    </main>
+
+    <aside class="members_c8b8b8" id="members" aria-label="Members"></aside>
+  </div>
+
+  <div class="popout_n1o2p3" id="profile-popout" role="dialog" aria-modal="false" aria-labelledby="profile-name" hidden>
+    <div class="popoutBanner_q4r5s6" aria-hidden="true"></div>
+    <div class="popoutAvatarRow_t7u8v9">
+      <span class="avatar_e5f6g7 avatarLarge_h8i9j0">
+        <span id="profile-initials">NO</span>
+        <span class="statusDot_k1l2m3" data-status="online" aria-hidden="true"></span>
+      </span>
+      <button class="lookOutlined_u6v7w8 colorBrand_u6v7w8" id="popout-close" aria-label="Close profile">Close</button>
+    </div>
+    <div class="popoutBody_v0w1x2">
+      <div class="popoutName_y3z4a5" id="profile-name">nightowl</div>
+      <div class="popoutTag_b6c7d8" id="profile-tag">nightowl</div>
+      <div class="tabList_e9f0g1" role="tablist" aria-label="Profile sections">
+        <button class="tab_h2i3j4" role="tab" id="tab-user" aria-selected="true" aria-controls="panel-user">User info</button>
+        <button class="tab_h2i3j4" role="tab" id="tab-roles" aria-selected="false" aria-controls="panel-roles">Roles</button>
+      </div>
+      <div class="tabPanel_k5l6m7" role="tabpanel" id="panel-user" aria-labelledby="tab-user">
+        Member since March 2023. Usually reviewing renders at 2am.
+      </div>
+      <div class="tabPanel_k5l6m7" role="tabpanel" id="panel-roles" aria-labelledby="tab-roles" hidden>
+        <span class="roleChip_n8o9p0">Maintainer</span>
+        <span class="roleChip_n8o9p0">Theme author</span>
+        <span class="roleChip_n8o9p0">Night shift</span>
+      </div>
+      <div style="margin-top: 12px;">
+        <button class="lookFilled_r3s4t5 colorBrand_r3s4t5" id="popout-message">Message</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlayBackdrop_m4n5o6" id="settings-backdrop" hidden>
+    <div class="root_p7q8r9 modal_p7q8r9" role="dialog" aria-modal="true" aria-labelledby="settings-title" id="settings-dialog" tabindex="-1">
+      <div class="dialogHeader_s0t1u2" id="settings-title">Preferences</div>
+      <div class="dialogBody_v3w4x5">
+        <div class="settingRow_b9c0d1">
+          <span>
+            <span class="settingText_e2f3g4">Reveal spoilers</span><br>
+            <span class="settingHint_h5i6j7">Expands every spoiler in the current channel.</span>
+          </span>
+          <button class="switch_k8l9m0" id="switch-spoilers" role="switch" aria-checked="false" aria-label="Reveal spoilers"></button>
+        </div>
+        <div class="settingRow_b9c0d1">
+          <span>
+            <span class="settingText_e2f3g4">Compact messages</span><br>
+            <span class="settingHint_h5i6j7">Tightens spacing and drops the message font to 14px.</span>
+          </span>
+          <button class="switch_k8l9m0" id="switch-compact" role="switch" aria-checked="false" aria-label="Compact messages"></button>
+        </div>
+      </div>
+      <div class="dialogFooter_y6z7a8">
+        <button class="lookFilled_u6v7w8 colorPrimary_u6v7w8" id="settings-cancel">Cancel</button>
+        <button class="lookFilled_r3s4t5 colorBrand_r3s4t5" id="settings-done">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GUILDS = [
+  {
+    id: "g1", name: "Night Shift", initials: "NS", mentions: 2,
+    channels: [
+      { group: "Text Channels", items: [
+        { id: "general", name: "general", unread: 3 },
+        { id: "design-crit", name: "design-crit" },
+        { id: "ship-it", name: "ship-it", muted: true },
+        { id: "links", name: "links" }
+      ]},
+      { group: "Voice Channels", items: [
+        { id: "lounge", name: "Late Night Lounge", voice: true, joined: true }
+      ]}
+    ]
+  },
+  {
+    id: "g2", name: "Equibop Builders", initials: "EB",
+    channels: [
+      { group: "Text Channels", items: [
+        { id: "build-log", name: "build-log" },
+        { id: "css-help", name: "css-help", unread: 7 }
+      ]}
+    ]
+  },
+  {
+    id: "g3", name: "Violet Render Club", initials: "VR",
+    channels: [
+      { group: "Text Channels", items: [
+        { id: "renders", name: "renders" },
+        { id: "feedback", name: "feedback" }
+      ]}
+    ]
+  },
+  {
+    id: "g4", name: "Skyline Assets", initials: "SA",
+    channels: [
+      { group: "Text Channels", items: [
+        { id: "wallpapers", name: "wallpapers" },
+        { id: "palettes", name: "palettes" }
+      ]}
+    ]
+  }
+];
+
+const MEMBERS = [
+  { name: "nightowl", initials: "NO", status: "online", activity: "Reviewing renders", color: "#6b3fa0" },
+  { name: "shift", initials: "SH", status: "online", activity: "Visual Studio Code", color: "#2f5f8f" },
+  { name: "fermata", initials: "FE", status: "idle", activity: "Listening to Lunar Drift", color: "#2c6e49" },
+  { name: "inkwell", initials: "IW", status: "dnd", activity: "Do not disturb", color: "#8a5a1b" },
+  { name: "harbor", initials: "HA", status: "offline", activity: "Last seen 3 hours ago", color: "#5b5f68" }
+];
+
+const MESSAGES = {
+  general: [
+    { author: "nightowl", initials: "NO", time: "Yesterday at 11:42 PM", bot: false,
+      text: "Pushed the wallpaper pass for [Purple Night](https://example.com/purple-night). The horizon magenta only shows up in the mention pill now." },
+    { author: "shift", initials: "SH", time: "Yesterday at 11:44 PM", bot: false,
+      reply: "nightowl",
+      text: "@nightowl that reads much calmer. I swapped the composer to `rgba(34, 21, 56, 0.88)` so it still lifts off the chat surface." },
+    { author: "fermata", initials: "FE", time: "Today at 12:03 AM", bot: false,
+      text: "Contrast check on the muted timestamps came back at 6.26 against the worst case, so we have room. Spoiler text is still hidden here.",
+      spoiler: "The mural behind the skyline is the same file, just rotated 180 degrees, which is why the towers glow at the top.",
+      reactions: [ { emoji: ":moon:", count: 4, me: true }, { emoji: ":sparkles:", count: 2, me: false } ] },
+    { author: "inkwell", initials: "IW", time: "Today at 12:11 AM", bot: false,
+      text: "Dropped the scrim values into the theme so the dimming happens once instead of per surface.",
+      code: "lang: css\n#app-mount {\n  --pn-bg-dim: 0.74;\n  filter: brightness(0.75) saturate(0.92);\n}" },
+    { author: "harbor", initials: "HA", time: "Today at 12:26 AM", bot: false,
+      text: "Short guide for the next person who picks this up:",
+      embed: {
+        author: "Purple Night docs",
+        title: "Night skyline theme, build notes",
+        description: "Four stepped surface depths, one violet accent, and a scrim that keeps the horizon readable.",
+        fields: [ { name: "Worst case", value: "#461f41" }, { name: "Accent", value: "#7332ad" } ],
+        footer: "example.com/purple-night/build"
+      } },
+    { author: "buildbot", initials: "BB", time: "Today at 12:31 AM", bot: true,
+      text: "Nightly render finished. Preview attached.",
+      attachment: { caption: "skyline-preview.png" } }
+  ],
+  "design-crit": [
+    { author: "fermata", initials: "FE", time: "Today at 9:14 AM", bot: false,
+      text: "The channel header needs one more step of separation from the chat background. Try `--background-surface-high` on the header and keep the divider." },
+    { author: "nightowl", initials: "NO", time: "Today at 9:20 AM", bot: false,
+      text: "Agreed. I will also drop the hover tint to one step so the accent stays the loudest thing on screen.",
+      reactions: [ { emoji: ":eyes:", count: 3, me: false } ] }
+  ],
+  "ship-it": [
+    { author: "shift", initials: "SH", time: "Today at 8:02 AM", bot: false,
+      text: "Release 0.4 is out. Changelog covers the composer and popout changes." },
+    { author: "harbor", initials: "HA", time: "Today at 8:09 AM", bot: false,
+      text: "Installed it on the work machine, hot reload picked up the theme without a restart." }
+  ],
+  links: [
+    { author: "inkwell", initials: "IW", time: "Yesterday at 6:40 PM", bot: false,
+      text: "Reference for the dimming math: [WCAG contrast explainer](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)." }
+  ],
+  lounge: [
+    { author: "fermata", initials: "FE", time: "Today at 1:05 AM", bot: false,
+      text: "Voice channel is quiet, everyone is heads down on shaders." }
+  ]
+};
+
+const state = {
+  guild: "g1",
+  channel: "general",
+  compact: false,
+  revealSpoilers: false,
+  membersVisible: true,
+  collapsed: new Set()
+};
+
+const $ = (id) => document.getElementById(id);
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function currentGuild() {
+  return GUILDS.find((g) => g.id === state.guild) || GUILDS[0];
+}
+
+function currentChannel() {
+  for (const guild of GUILDS) {
+    for (const group of guild.channels) {
+      const found = group.items.find((item) => item.id === state.channel);
+      if (found) return found;
+    }
+  }
+  return { id: "general", name: "general" };
+}
+
+function renderGuilds() {
+  $("guilds").innerHTML = GUILDS.map((guild) => {
+    const active = guild.id === state.guild;
+    return `<button class="guild_7a1c2e" data-guild="${guild.id}" aria-current="${active}" aria-label="${esc(guild.name)}">
+      ${esc(guild.initials)}
+      ${guild.mentions ? `<span class="numberBadge_e3a1c0" aria-label="${guild.mentions} mentions">${guild.mentions}</span>` : ""}
+    </button>`;
+  }).join("");
+}
+
+function renderChannels() {
+  const guild = currentGuild();
+  const query = $("channel-search").value.trim().toLowerCase();
+  let html = "";
+  let matches = 0;
+
+  for (const group of guild.channels) {
+    const items = group.items.filter((item) => !query || item.name.toLowerCase().includes(query));
+    if (!items.length) continue;
+    matches += items.length;
+    const groupVisible = !state.collapsed.has(group.group);
+    const icon = groupVisible ? "▾" : "▸";
+    html += `<button class="categoryHeader_j5k6l7" data-group="${esc(group.group)}" aria-expanded="${groupVisible}">
+      <span aria-hidden="true">${icon}</span>${esc(group.group)}
+    </button>`;
+    if (!groupVisible) continue;
+    for (const item of items) {
+      const active = item.id === state.channel;
+      html += `<button class="channelItem_m8n9o0" data-channel="${esc(item.id)}" aria-current="${active}"
+        data-unread="${Boolean(item.unread)}" data-muted="${Boolean(item.muted)}">
+        <span class="channelIcon_p1q2r3" aria-hidden="true">${item.voice ? "♪" : "#"}</span>
+        <span class="channelName_s4t5u6">${esc(item.name)}</span>
+        ${item.unread ? `<span class="numberBadge_t7u8v9" aria-label="${item.unread} unread">${item.unread}</span>` : ""}
+      </button>`;
+    }
+  }
+  if (!matches) html = `<div class="emptyRow_w0x1y2">No channels match "${esc(query)}"</div>`;
+  $("channels").innerHTML = html;
+}
+
+function renderMessages() {
+  const channel = currentChannel();
+  const list = MESSAGES[channel.id] || [
+    { author: "nightowl", initials: "NO", time: "Today at 10:02 AM", bot: false,
+      text: `First pass on #${channel.name}. Nothing pinned here yet, so the surface stays quiet.` },
+    { author: "shift", initials: "SH", time: "Today at 10:04 AM", bot: false,
+      text: `Add a note in #${channel.name} and it lands in this list as a new message.` }
+  ];
+
+  const rows = list.map((message, index) => {
+    const isFirst = index === 0;
+    const divider = isFirst ? `<div class="divider_u0v1w2">Unread messages since Yesterday at 11:42 PM</div>` : "";
+    return divider + renderMessage(message);
+  }).join("");
+
+  const system = `<div class="systemMessage_x3y4z5">nightowl pinned a message to this channel.</div>`;
+  $("messages").setAttribute("data-compact", String(state.compact));
+  $("messages").innerHTML = system + rows;
+}
+
+function renderMessage(message) {
+  const reply = message.reply ? `<a class="replyLink_s4t5u6" href="#messages">Replying to ${esc(message.reply)}</a><br>` : "";
+  const reaction = (message.reactions || []).map((r) => `
+    <button class="reaction_s9t0u1" aria-pressed="${r.me}" data-emoji="${esc(r.emoji)}">
+      <span aria-hidden="true">${esc(r.emoji)}</span><span>${r.count}</span>
+    </button>`).join("");
+  const spoiler = message.spoiler
+    ? `<div class="markup_r7s8t9 messageContent_r7s8t9" style="margin-top:4px;"><button class="spoiler_a1b2c3" data-spoiler aria-expanded="${state.revealSpoilers}">${esc(message.spoiler)}</button></div>`
+    : "";
+  const code = message.code
+    ? (() => {
+        const [header, ...body] = message.code.split("\n");
+        const language = header.replace("lang: ", "");
+        return `<div class="codeBlock_d4e5f6">
+          <div class="codeBlockHeader_g7h8i9"><span>${esc(language)}</span><button class="copyButton_j0k1l2" data-copy>Copy</button></div>
+          <pre class="codeBlockBody_m3n4o5"><code>${esc(body.join("\n"))}</code></pre>
+        </div>`;
+      })()
+    : "";
+  const embed = message.embed
+    ? `<div class="embedWrapper_v2w3x4 embedFull_v2w3x4"><div class="embedBar_y5z6a7"></div><div class="embedBody_b8c9d0">
+        <div class="embedAuthor_c1d2e3">${esc(message.embed.author)}</div>
+        <a class="embedTitle_e4f5g6" href="https://example.com/purple-night/build">${esc(message.embed.title)}</a>
+        <div class="embedDescription_h7i8j9">${esc(message.embed.description)}</div>
+        <div class="embedFields_k0l1m2">${message.embed.fields.map((f) => `<div><div class="embedFieldName_n3o4p5">${esc(f.name)}</div><div class="embedFieldValue_q6r7s8">${esc(f.value)}</div></div>`).join("")}</div>
+        <div class="embedFooter_t9u0v1">${esc(message.embed.footer)}</div>
+      </div></div>`
+    : "";
+  const attachment = message.attachment
+    ? `<div class="attachment_w2x3y4">
+        <img alt="Nightly render of the skyline theme" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%231b0e26'/%3E%3Crect y='220' width='640' height='140' fill='%23261439'/%3E%3Ccircle cx='520' cy='80' r='26' fill='%23c997ff'/%3E%3C/svg%3E">
+        <div class="attachmentCaption_z5a6b7">${esc(message.attachment.caption)}</div>
+      </div>`
+    : "";
+
+  return `<div class="message_o4p5q6">
+    <span class="avatar_e5f6g7" aria-hidden="true">${esc(message.initials)}</span>
+    <div style="min-width:0;">
+      ${reply}
+      <div class="messageHeader_a6b7c8">
+        <span class="messageAuthor_d9e0f1">${esc(message.author)}</span>
+        ${message.bot ? `<span class="botTag_g2h3i4">bot</span>` : ""}
+        <time class="timestamp_j5k6l7">${esc(message.time)}</time>
+      </div>
+      <div class="markup_r7s8t9 messageContent_r7s8t9">${formatText(message.text)}</div>
+      ${spoiler}
+      ${code}
+      ${embed}
+      ${attachment}
+      ${reaction ? `<div class="reactionRow_p6q7r8">${reaction}</div>` : ""}
+    </div>
+  </div>`;
+}
+
+// Message bodies are authored above, so only markdown-ish links and mentions need converting.
+function formatText(text) {
+  return esc(text)
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/`([^`]+)`/g, '<code class="inlineCode_w0x1y2">$1</code>')
+    .replace(/@([a-z0-9_.]+)/gi, '<span class="mention_t7u8v9">@$1</span>');
+}
+
+function renderMembers() {
+  const online = MEMBERS.filter((m) => m.status !== "offline");
+  const offline = MEMBERS.filter((m) => m.status === "offline");
+  const row = (member) => `<button class="memberRow_d5e6f7" data-member="${esc(member.name)}" data-status="${member.status}" aria-haspopup="dialog">
+      <span class="avatar_e5f6g7" style="background-color:${esc(member.color)}">${esc(member.initials)}
+        <span class="statusDot_k1l2m3" data-status="${member.status}" aria-hidden="true"></span>
+      </span>
+      <span style="min-width:0;">
+        <span class="memberName_g8h9i0">${esc(member.name)}</span><br>
+        <span class="memberActivity_j1k2l3">${esc(member.activity)}</span>
+      </span>
+    </button>`;
+  $("members").innerHTML = `
+    <div class="memberGroup_a2b3c4">Online ${online.length}</div>${online.map(row).join("")}
+    <div class="memberGroup_a2b3c4">Offline ${offline.length}</div>${offline.map(row).join("")}`;
+  $("members").hidden = !state.membersVisible;
+}
+
+function renderEmojiPicker() {
+  const emoji = [":moon:", ":sparkles:", ":coffee:", ":eyes:", ":star:", ":crescent:", ":violet:", ":tower:"];
+  $("emoji-picker").innerHTML = emoji.map((e) => `<button class="emojiButton_t4u5v6" role="option" data-insert="${esc(e)}">${esc(e)}</button>`).join("");
+}
+
+function syncChannelChrome() {
+  const channel = currentChannel();
+  $("chat-title").textContent = channel.name;
+  $("composer-input").placeholder = `Message #${channel.name}`;
+  $("guild-name").textContent = currentGuild().name;
+  $("chat-topic").textContent = channel.id === "general"
+    ? "Purple night desk: window light, shipped builds, late coffee."
+    : `Working notes for ${channel.name}.`;
+}
+
+function selectChannel(id) {
+  state.channel = id;
+  renderChannels();
+  renderMessages();
+  syncChannelChrome();
+}
+
+function selectGuild(id) {
+  state.guild = id;
+  const guild = currentGuild();
+  const first = guild.channels[0].items[0];
+  state.channel = first.id;
+  renderGuilds();
+  renderChannels();
+  renderMessages();
+  syncChannelChrome();
+}
+
+function openPopout(member) {
+  $("profile-name").textContent = member.name;
+  $("profile-tag").textContent = member.name;
+  $("profile-initials").textContent = member.initials;
+  $("profile-popout").hidden = false;
+  $("popout-close").focus();
+}
+
+function closePopout() {
+  $("profile-popout").hidden = true;
+}
+
+function openSettings() {
+  $("settings-backdrop").hidden = false;
+  $("settings-dialog").focus();
+}
+
+function closeSettings() {
+  $("settings-backdrop").hidden = true;
+  $("open-settings").focus();
+}
+
+function sendMessage() {
+  const input = $("composer-input");
+  const text = input.value.trim();
+  if (!text) return;
+  MESSAGES[state.channel] = MESSAGES[state.channel] || [];
+  MESSAGES[state.channel].push({
+    author: "you", initials: "YO", time: "Today at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), bot: false,
+    text
+  });
+  input.value = "";
+  input.style.height = "";
+  $("send-message").disabled = true;
+  renderMessages();
+  $("messages").scrollTop = $("messages").scrollHeight;
+  input.focus();
+}
+
+function autoGrow() {
+  const input = $("composer-input");
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 144) + "px";
+}
+
+$("guilds").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-guild]");
+  if (button) selectGuild(button.dataset.guild);
+});
+
+$("channels").addEventListener("click", (event) => {
+  const group = event.target.closest("[data-group]");
+  if (group) {
+    const name = group.dataset.group;
+    if (state.collapsed.has(name)) state.collapsed.delete(name);
+    else state.collapsed.add(name);
+    renderChannels();
+    return;
+  }
+  const channel = event.target.closest("[data-channel]");
+  if (channel) selectChannel(channel.dataset.channel);
+});
+
+$("channel-search").addEventListener("input", renderChannels);
+
+$("collapse-all").addEventListener("click", () => {
+  const expanded = $("collapse-all").getAttribute("aria-expanded") === "true";
+  state.collapsed = expanded ? new Set(currentGuild().channels.map((g) => g.group)) : new Set();
+  $("collapse-all").setAttribute("aria-expanded", String(!expanded));
+  renderChannels();
+});
+
+$("messages").addEventListener("click", (event) => {
+  const reaction = event.target.closest("[data-emoji]");
+  if (reaction) {
+    const pressed = reaction.getAttribute("aria-pressed") === "true";
+    reaction.setAttribute("aria-pressed", String(!pressed));
+    const count = reaction.lastElementChild;
+    count.textContent = String(Number(count.textContent) + (pressed ? -1 : 1));
+    return;
+  }
+  const spoiler = event.target.closest("[data-spoiler]");
+  if (spoiler) {
+    spoiler.setAttribute("aria-expanded", String(spoiler.getAttribute("aria-expanded") !== "true"));
+    return;
+  }
+  const copy = event.target.closest("[data-copy]");
+  if (copy) {
+    const code = copy.closest(".codeBlock_d4e5f6").querySelector("code");
+    // Clipboard access can be denied on file:// pages, so the label reports which path ran.
+    if (!navigator.clipboard) {
+      copy.textContent = "Select and copy";
+      return;
+    }
+    navigator.clipboard.writeText(code.textContent).then(() => {
+      copy.textContent = "Copied";
+    }).catch(() => {
+      copy.textContent = "Select and copy";
+    });
+  }
+});
+
+$("members").addEventListener("click", (event) => {
+  const row = event.target.closest("[data-member]");
+  if (!row) return;
+  const member = MEMBERS.find((m) => m.name === row.dataset.member);
+  if (member) openPopout(member);
+});
+
+$("toggle-members").addEventListener("click", () => {
+  state.membersVisible = !state.membersVisible;
+  $("toggle-members").setAttribute("aria-pressed", String(state.membersVisible));
+  renderMembers();
+});
+
+$("focus-search").addEventListener("click", () => $("channel-search").focus());
+
+$("self-mute").addEventListener("click", () => {
+  const pressed = $("self-mute").getAttribute("aria-pressed") === "true";
+  $("self-mute").setAttribute("aria-pressed", String(!pressed));
+  $("self-status").textContent = !pressed ? "Muted" : "Online";
+});
+
+$("self-deafen").addEventListener("click", () => {
+  const pressed = $("self-deafen").getAttribute("aria-pressed") === "true";
+  $("self-deafen").setAttribute("aria-pressed", String(!pressed));
+  $("self-status").textContent = !pressed ? "Deafened" : "Online";
+});
+
+$("open-settings").addEventListener("click", openSettings);
+$("user-panel").addEventListener("click", () => openPopout(MEMBERS[0]));
+$("settings-cancel").addEventListener("click", closeSettings);
+$("settings-done").addEventListener("click", closeSettings);
+$("settings-backdrop").addEventListener("click", (event) => {
+  if (event.target === $("settings-backdrop")) closeSettings();
+});
+
+$("switch-spoilers").addEventListener("click", () => {
+  state.revealSpoilers = !state.revealSpoilers;
+  $("switch-spoilers").setAttribute("aria-checked", String(state.revealSpoilers));
+  document.querySelectorAll("[data-spoiler]").forEach((node) => {
+    node.setAttribute("aria-expanded", String(state.revealSpoilers));
+  });
+});
+
+$("switch-compact").addEventListener("click", () => {
+  state.compact = !state.compact;
+  $("switch-compact").setAttribute("aria-checked", String(state.compact));
+  $("messages").setAttribute("data-compact", String(state.compact));
+});
+
+$("popout-close").addEventListener("click", closePopout);
+$("popout-message").addEventListener("click", () => {
+  const input = $("composer-input");
+  input.value = input.value ? input.value + " @" + $("profile-name").textContent + " " : "@" + $("profile-name").textContent + " ";
+  input.focus();
+  $("send-message").disabled = false;
+  closePopout();
+});
+
+document.querySelectorAll('[role="tab"]').forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll('[role="tab"]').forEach((node) => {
+      node.setAttribute("aria-selected", String(node === tab));
+      document.getElementById(node.getAttribute("aria-controls")).hidden = node !== tab;
+    });
+  });
+});
+
+$("composer-input").addEventListener("input", () => {
+  autoGrow();
+  $("send-message").disabled = $("composer-input").value.trim() === "";
+});
+
+$("composer-input").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+$("send-message").addEventListener("click", sendMessage);
+
+$("attach-open").addEventListener("click", () => $("attach-input").click());
+
+$("attach-input").addEventListener("change", () => {
+  const file = $("attach-input").files && $("attach-input").files[0];
+  if (!file) return;
+  $("attach-name").textContent = file.name;
+  $("attach-chip").hidden = false;
+});
+
+$("attach-remove").addEventListener("click", () => {
+  $("attach-input").value = "";
+  $("attach-chip").hidden = true;
+  $("attach-name").textContent = "";
+});
+
+$("open-emoji").addEventListener("click", () => {
+  const open = $("emoji-picker").hidden;
+  $("emoji-picker").hidden = !open;
+  $("open-emoji").setAttribute("aria-expanded", String(open));
+});
+
+$("emoji-picker").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-insert]");
+  if (!button) return;
+  const input = $("composer-input");
+  input.value += button.dataset.insert + " ";
+  input.focus();
+  $("send-message").disabled = false;
+  $("emoji-picker").hidden = true;
+  $("open-emoji").setAttribute("aria-expanded", "false");
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (!$("emoji-picker").hidden) {
+    $("emoji-picker").hidden = true;
+    $("open-emoji").setAttribute("aria-expanded", "false");
+    $("open-emoji").focus();
+    return;
+  }
+  if (!$("settings-backdrop").hidden) {
+    closeSettings();
+    return;
+  }
+  if (!$("profile-popout").hidden) {
+    closePopout();
+    $("members").querySelector("[data-member]")?.focus();
+  }
+});
+
+renderGuilds();
+renderChannels();
+renderMessages();
+renderMembers();
+renderEmojiPicker();
+syncChannelChrome();
+
+// ?dialog=profile|settings opens an overlay so modal surfaces land in a plain screenshot.
+const requestedDialog = new URLSearchParams(location.search).get("dialog");
+if (requestedDialog === "settings") openSettings();
+if (requestedDialog === "profile") openPopout(MEMBERS[0]);
+</script>
+</body>
+</html>

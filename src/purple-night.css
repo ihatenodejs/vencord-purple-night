@@ -1,0 +1,448 @@
+/**
+ * @name Purple Night
+ * @description Dark plum panels over a dimmed dusk skyline, with a single twilight violet accent.
+ * @author aidan
+ * @version 1.0.0
+ * @website [REPO_URL]
+ * @source [REPO_URL]
+ */
+
+:root {
+  /* The build step swaps this token for an embedded JPEG so the theme needs no network access. */
+  --pn-wallpaper: /* __PN_WALLPAPER_PLACEHOLDER__ */;
+  --pn-bg-dim: rgba(11, 6, 20, 0.56);
+  --pn-bg-blur: 0px;
+  --pn-bg-saturation: 0.95;
+  --pn-bg-brightness: 0.85;
+
+  /* Four stepped depths keep the rail, sidebar, reading area and popouts distinct. */
+  --pn-surface-lowest: rgba(12, 6, 22, 0.84);
+  --pn-surface-lower: rgba(18, 10, 32, 0.76);
+  --pn-surface-chat: rgba(21, 12, 37, 0.68);
+  --pn-surface-elevated: rgba(28, 17, 48, 0.9);
+  --pn-surface-input: rgba(32, 19, 54, 0.82);
+
+  --pn-accent: #7332ad;
+  --pn-accent-hover: #843ec4;
+  --pn-accent-active: #5f2791;
+  --pn-accent-text: #c997ff;
+  --pn-link: #d4abff;
+  --pn-mention-fg: #e3c7ff;
+  --pn-border-interactive: #7c5aa8;
+  /* The horizon magenta stays on unread cues only, never on chrome. */
+  --pn-horizon: #df54bf;
+}
+
+/* Remap Discord's own tokens so native components inherit the palette without selector fights. */
+:root,
+html:root,
+html.theme-dark,
+html.theme-darker,
+html.theme-midnight,
+html.visual-refresh,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.theme-dark.theme-darker,
+.theme-dark.theme-midnight,
+.visual-refresh {
+  --brand-500: #7332ad;
+  --brand-500-hsl: 272 55% 44%;
+  --brand-530: #6a2d9f;
+  --brand-560: #5c2789;
+  --brand-600: #4c2071;
+  --brand-400: #9a63d6;
+  --brand-360: #b183e6;
+  --brand-260: #d9b8f5;
+  --blurple-3: #f2e6ff;
+  --blurple-8: #e3c7ff;
+  --blurple-13: #d9b8f5;
+  --blurple-26: #c997ff;
+  --blurple-45: #9d5ce5;
+  --blurple-50: #7332ad;
+  --blurple-50-hsl: 272 55% 44%;
+  --blurple-60: #843ec4;
+  --blurple-65: #5f2791;
+  --blurple-70: #4c2071;
+  --opacity-blurple-8-hsl: 272 55% 44%;
+  --opacity-blurple-12-hsl: 272 55% 44%;
+  --opacity-blurple-16-hsl: 272 55% 44%;
+  --opacity-blurple-24-hsl: 272 55% 44%;
+  --opacity-blurple-40-hsl: 272 55% 44%;
+  --opacity-blurple-60-hsl: 272 55% 44%;
+  --opacity-blurple-84-hsl: 272 55% 44%;
+
+  --background-brand: var(--pn-accent);
+  --badge-primary-background: var(--pn-accent);
+  --badge-notification-background: var(--pn-horizon);
+  --progressbar-indicator-background: #9a63d6;
+  --switch-background-selected-default: var(--pn-accent);
+  --switch-background-selected-hover: var(--pn-accent-hover);
+  --checkbox-background-selected-default: var(--pn-accent);
+  --checkbox-background-selected-hover: var(--pn-accent-hover);
+  --radio-background-selected-default: var(--pn-accent);
+  --radio-background-selected-hover: var(--pn-accent-hover);
+  --control-primary-background-default: var(--pn-accent);
+  --control-primary-background-hover: var(--pn-accent-hover);
+  --control-primary-background-active: var(--pn-accent-active);
+  --button-filled-brand-background: var(--pn-accent);
+  --button-filled-brand-background-hover: var(--pn-accent-hover);
+  --button-filled-brand-background-active: var(--pn-accent-active);
+  --control-secondary-border-default: var(--pn-border-interactive);
+  --control-secondary-border-hover: #9d79cc;
+  --control-secondary-border-active: #c997ff;
+  /* These glyphs sit on the brand fill, where violet text drops under 3:1 as the fill lightens on hover. */
+  --control-brand-foreground: #ffffff;
+  --control-brand-foreground-new: #ffffff;
+  --interactive-accent-background-hover: rgba(115, 50, 173, 0.22);
+  --interactive-accent-background-selected: rgba(115, 50, 173, 0.3);
+  --input-border-active: #c997ff;
+
+  /* The app frame and guild rail share the deepest plum tone; the skyline shows behind the main panes. */
+  --app-frame-background: var(--pn-surface-lowest);
+  --background-base-lowest: var(--pn-surface-lowest);
+  --background-base-lower: var(--pn-surface-lower);
+  --background-base-low: var(--pn-surface-chat);
+  --chat-background-default: var(--pn-surface-chat);
+  --channel-background-default: var(--pn-surface-lower);
+  --background-surface-high: var(--pn-surface-elevated);
+  --background-surface-higher: rgba(35, 22, 58, 0.94);
+  --background-surface-highest: rgba(40, 25, 66, 0.96);
+  --embed-background: rgba(30, 19, 51, 0.55);
+  --embed-background-alternate: rgba(23, 14, 40, 0.62);
+  --modal-background: var(--pn-surface-elevated);
+  --modal-footer-background: rgba(26, 16, 44, 0.94);
+  --card-background-default: var(--pn-surface-elevated);
+  --channeltextarea-background: var(--pn-surface-input);
+  --input-background-default: var(--pn-surface-input);
+  --__header-bar-background: var(--pn-surface-lower);
+  --custom-channel-members-bg: var(--pn-surface-lower);
+  --home-background: transparent;
+
+  --background-primary: var(--pn-surface-chat);
+  --background-secondary: var(--pn-surface-lower);
+  --background-secondary-alt: var(--pn-surface-lowest);
+  --background-tertiary: var(--pn-surface-lowest);
+  --background-floating: var(--pn-surface-elevated);
+  --background-accent: var(--pn-accent);
+
+  --text-strong: #f5f0ff;
+  --text-default: #e2daf0;
+  --text-subtle: #c4b8db;
+  --text-muted: #b0a1cc;
+  --channels-default: #c0b3d9;
+  --channel-icon: #c0b3d9;
+  --text-brand: #c997ff;
+  --text-link: #d4abff;
+  --mention-foreground: #e3c7ff;
+  --mention-background: rgba(115, 50, 173, 0.28);
+  --interactive-text-default: #c4b8db;
+  --interactive-text-hover: #f5f0ff;
+  --interactive-text-active: #ffffff;
+  --interactive-icon-default: #c4b8db;
+  --interactive-icon-hover: #f5f0ff;
+  --interactive-icon-active: #ffffff;
+  --interactive-muted: #9382b3;
+  --input-text-default: #f5f0ff;
+  --input-placeholder-text-default: #a797c4;
+  --border-subtle: rgba(176, 140, 224, 0.16);
+  --border-normal: rgba(143, 108, 194, 0.34);
+  --border-strong: #7c5aa8;
+  --border-focus: #c997ff;
+  --focus-primary: #c997ff;
+  --input-border-default: #7c5aa8;
+  --input-border-hover: #9d79cc;
+
+  --header-primary: #f5f0ff;
+  --header-secondary: #c4b8db;
+  --text-normal: #e2daf0;
+  --interactive-normal: #c4b8db;
+  --interactive-hover: #f5f0ff;
+  --interactive-active: #ffffff;
+
+  /* Message hover and mention highlight need their own slots to stay on palette. */
+  --background-modifier-hover: rgba(115, 50, 173, 0.12);
+  --background-modifier-selected: rgba(115, 50, 173, 0.2);
+  --background-mentioned: rgba(115, 50, 173, 0.12);
+  --background-mentioned-hover: rgba(115, 50, 173, 0.18);
+  --channels-unread-default: #f5f0ff;
+}
+
+html {
+  background-color: #0b0614;
+}
+
+body {
+  background-color: transparent !important;
+  isolation: isolate;
+}
+
+/* A single fixed layer at z-index 0 sits above html canvas and directly behind #app-mount. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--pn-bg-dim), var(--pn-bg-dim)), var(--pn-wallpaper);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: brightness(var(--pn-bg-brightness)) saturate(var(--pn-bg-saturation)) blur(var(--pn-bg-blur));
+}
+
+/* Keep the mount above body::before while outer wrappers stay transparent over the skyline. */
+#app-mount,
+[class*="appMount"] {
+  position: relative;
+  z-index: 1;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[class*="app_"],
+[class*="bg_"],
+[class*="layers_"],
+[class*="layer_"],
+[class*="layers_"] > [class*="layer_"] > [class*="base_"],
+[class*="app_"] > [class*="base_"],
+[class*="content_"]:not([class*="badge"]):not([class*="pill"]),
+[class*="characterBackground_"],
+[class*="splashBackground_"] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+[class*="characterBackground_"] > svg,
+[class*="characterBackground_"] > img {
+  opacity: 0.12;
+}
+
+[class*="guilds_"],
+[class*="base_"] > [class*="bar_"],
+[class*="titleBar_"] {
+  background-color: var(--pn-surface-lowest);
+}
+
+[class*="sidebar_"] {
+  background-color: var(--pn-surface-lower);
+}
+
+[class*="chat_"],
+[class*="chatContent_"] {
+  background-color: var(--pn-surface-chat);
+}
+
+[class*="members_"],
+[class*="panels_"] {
+  background-color: var(--pn-surface-lower);
+}
+
+[class*="sidebar_"] > [class*="header_"],
+nav[class*="container_"] > [class*="header_"],
+[class*="headerBar"] {
+  background-color: var(--pn-surface-lower);
+}
+
+/* Inner header labels inherit the bar above them instead of stacking a second surface. */
+[class*="headerBar"] [class*="title_"],
+[class*="sidebar_"] > [class*="header_"] [class*="title_"] {
+  background-color: transparent;
+}
+
+/* Scroll containers stay clear so exactly one pane paints and the depth order holds. */
+[class*="scroller_"] {
+  background-color: transparent;
+}
+
+[class*="channelTextArea_"],
+[class*="inputWrapper_"],
+[class*="searchBar_"],
+[class*="container_"]:has(> input),
+[class*="inner_"]:has(> input) {
+  transition: border-color 140ms ease;
+}
+
+[class*="channelTextArea_"] {
+  background-color: var(--pn-surface-input);
+  border-radius: 8px;
+}
+
+[class*="channelTextArea_"]:hover,
+[class*="inputWrapper_"]:hover,
+[class*="searchBar_"]:hover,
+[class*="container_"]:has(> input):hover {
+  border-color: rgba(186, 152, 236, 0.48);
+}
+
+/* Text fields signal focus by lightening their existing container border, avoiding inner boxes. */
+[class*="channelTextArea_"]:focus-within,
+[class*="inputWrapper_"]:focus-within,
+[class*="searchBar_"]:focus-within,
+[class*="container_"]:has(> input:focus) {
+  border-color: #c997ff;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+[contenteditable="true"]:focus-visible,
+[role="textbox"]:focus-visible,
+[class*="channelTextArea_"] *:focus-visible {
+  outline: none !important;
+}
+
+/* Glass stays on overlay surfaces only: menus, popouts, modals, tooltips and dialogs. */
+[class*="menu_"],
+[class*="popout_"],
+[class*="modal_"],
+[class*="tooltip_"],
+[class*="root_"][role="dialog"] {
+  background-color: var(--pn-surface-elevated);
+  backdrop-filter: blur(8px);
+}
+
+[class*="tooltip_"],
+[class*="tooltip_"] [class*="defaultColor_"] {
+  color: var(--text-strong);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(124, 90, 168, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(124, 90, 168, 0.75);
+}
+
+::selection {
+  background-color: rgba(115, 50, 173, 0.45);
+  color: #f5f0ff;
+}
+
+[class*="markup"] a,
+a[class*="anchor_"]:not([class*="button"]) {
+  color: var(--pn-link);
+  text-decoration-color: rgba(212, 171, 255, 0.4);
+}
+
+[class*="markup"] a:hover,
+a[class*="anchor_"]:not([class*="button"]):hover {
+  color: #e6c9ff;
+  text-decoration-color: currentColor;
+}
+
+[class*="mention"] {
+  background-color: var(--mention-background);
+  color: var(--pn-mention-fg);
+  border-radius: 3px;
+  transition: background-color 120ms ease;
+}
+
+[class*="mention"]:hover {
+  background-color: rgba(115, 50, 173, 0.42);
+}
+
+[class*="markup"] code {
+  background-color: rgba(11, 6, 20, 0.66);
+  border: 1px solid var(--border-subtle);
+  color: #e8dcff;
+}
+
+[class*="markup"] pre {
+  background-color: rgba(9, 5, 17, 0.72);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+}
+
+[class*="embedWrapper"] {
+  background-color: var(--embed-background);
+  border-color: var(--border-normal);
+  border-radius: 6px;
+}
+
+[class*="embedFull"] {
+  background-color: var(--embed-background);
+  border-left-color: var(--pn-accent-text);
+}
+
+[class*="lookFilled"][class*="colorBrand"] {
+  background-color: var(--pn-accent);
+  color: #ffffff;
+  transition: background-color 120ms ease;
+}
+
+[class*="lookFilled"][class*="colorBrand"]:hover {
+  background-color: var(--pn-accent-hover);
+}
+
+[class*="lookFilled"][class*="colorBrand"]:active {
+  background-color: var(--pn-accent-active);
+}
+
+[class*="lookOutlined"][class*="colorBrand"] {
+  border-color: var(--pn-border-interactive);
+  color: var(--pn-accent-text);
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+[class*="lookOutlined"][class*="colorBrand"]:hover {
+  background-color: rgba(115, 50, 173, 0.16);
+  border-color: var(--pn-accent-text);
+}
+
+li[id^="chat-messages-"]:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+[class*="message_"][class*="selected"] {
+  background-color: var(--background-modifier-selected);
+}
+
+[class*="numberBadge"] {
+  background-color: var(--pn-horizon) !important;
+  color: #1b0e26 !important;
+}
+
+[class*="unreadBar"] {
+  background-color: rgba(223, 84, 191, 0.24);
+  color: var(--pn-accent-text);
+}
+
+[class*="unread_"] {
+  color: var(--pn-accent-text);
+}
+
+button[class*="secondary_"][class*="button_"] {
+  border-color: var(--pn-border-interactive) !important;
+}
+
+button[class*="secondary_"][class*="button_"]:hover {
+  border-color: #9d79cc !important;
+}
+
+:is(button, a[href], summary, select, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [tabindex]):not(input):not(textarea):not([contenteditable="true"]):not([role="textbox"]):focus-visible,
+[class*="button_"]:focus-visible {
+  outline: 2px solid #c997ff !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

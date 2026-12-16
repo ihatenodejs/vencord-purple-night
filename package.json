@@ -1,0 +1,12 @@
+{
+  "name": "vencord-purple-night",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Purple Night, a Vencord theme with dark plum panels over a dimmed dusk skyline.",
+  "license": "Unlicense",
+  "scripts": {
+    "build": "bun scripts/build-theme.mjs",
+    "test": "bun scripts/test-theme.mjs"
+  }
+}
