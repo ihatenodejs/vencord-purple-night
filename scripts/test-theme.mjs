@@ -23,6 +23,11 @@ const CHROME_BINARIES = [
   "/Applications/Chromium.app/Contents/MacOS/Chromium",
   "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
   "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/snap/bin/chromium",
 ];
 
 function parseArgs(argv) {
@@ -101,6 +106,9 @@ function usage() {
 }
 
 function findChromeBinary() {
+  if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) {
+    return process.env.CHROME_PATH;
+  }
   for (const candidate of CHROME_BINARIES) {
     if (existsSync(candidate)) return candidate;
   }
@@ -694,6 +702,7 @@ function launchChrome(chromeBinary, pageUrl, port, profileDir) {
     "--force-color-profile=srgb",
     "--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     `--window-size=${VIEWPORT.width},${VIEWPORT.height}`,
+    ...(process.platform === "linux" || process.env.CI ? ["--no-sandbox", "--disable-dev-shm-usage"] : []),
     pageUrl,
   ];
 

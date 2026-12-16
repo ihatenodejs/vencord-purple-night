@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const PACKAGE_JSON = join(ROOT, "package.json");
 const SOURCE = join(ROOT, "src", "purple-night.css");
 const WALLPAPER = join(ROOT, "assets", "purple-night-skyline.jpg");
 const OUTPUT = join(ROOT, "PurpleNight.theme.css");
@@ -14,6 +15,31 @@ const MAX_WIDTH = 1600;
 const JPEG_QUALITY = 76;
 
 const JPEG_MAGIC = [0xff, 0xd8, 0xff];
+
+function readPackageVersion() {
+  const pkg = JSON.parse(readFileSync(PACKAGE_JSON, "utf8"));
+  if (typeof pkg.version !== "string" || !pkg.version.trim()) {
+    throw new Error(`missing valid version in ${PACKAGE_JSON}`);
+  }
+  return pkg.version.trim();
+}
+
+function stampVersion(css, version) {
+  return css.replace(/^(\s*\*\s+@version\s+)\S+/m, `$1${version}`);
+}
+
+async function trySharp() {
+  try {
+    const { default: sharp } = await import("sharp");
+    return await sharp(WALLPAPER)
+      .rotate()
+      .resize({ width: MAX_WIDTH, height: MAX_WIDTH, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: JPEG_QUALITY })
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
 
 function hasSips() {
   if (process.platform !== "darwin") return false;
@@ -25,11 +51,16 @@ function hasSips() {
   }
 }
 
-// sips brings 4K down to a payload small enough for a theme file; the raw asset is the fallback.
-function buildWallpaperDataUri() {
-  const shrunken = trySips();
-  const bytes = shrunken ?? readFileSync(WALLPAPER);
-  const origin = shrunken ? `sips -Z ${MAX_WIDTH} jpeg q${JPEG_QUALITY}` : "original asset";
+// sharp gives identical output on Linux CI and macOS; sips and the raw asset are fallbacks.
+async function buildWallpaperDataUri() {
+  const viaSharp = await trySharp();
+  const viaSips = viaSharp ? null : trySips();
+  const bytes = viaSharp ?? viaSips ?? readFileSync(WALLPAPER);
+  const origin = viaSharp
+    ? `sharp max ${MAX_WIDTH}px jpeg q${JPEG_QUALITY}`
+    : viaSips
+      ? `sips -Z ${MAX_WIDTH} jpeg q${JPEG_QUALITY}`
+      : "original asset";
 
   for (let i = 0; i < JPEG_MAGIC.length; i += 1) {
     if (bytes[i] !== JPEG_MAGIC[i]) {
@@ -130,14 +161,25 @@ function validate(css) {
   return errors;
 }
 
-function main() {
-  const source = readFileSync(SOURCE, "utf8");
+async function main() {
+  const syncSource = process.argv.includes("--sync");
+  const version = readPackageVersion();
+
+  let source = readFileSync(SOURCE, "utf8");
   if (!source.includes(PLACEHOLDER)) {
     throw new Error(`${SOURCE} no longer contains ${PLACEHOLDER}, so the wallpaper cannot be injected`);
   }
 
-  const wallpaper = buildWallpaperDataUri();
-  const built = source.replace(PLACEHOLDER, wallpaper.uri);
+  if (syncSource) {
+    const synced = stampVersion(source, version);
+    if (synced !== source) {
+      writeFileSync(SOURCE, synced);
+      source = synced;
+    }
+  }
+
+  const wallpaper = await buildWallpaperDataUri();
+  const built = stampVersion(source.replace(PLACEHOLDER, wallpaper.uri), version);
 
   writeFileSync(OUTPUT, built);
 
@@ -151,10 +193,14 @@ function main() {
 
   const outKb = (statSync(OUTPUT).size / 1024).toFixed(0);
   const imgKb = (wallpaper.bytes / 1024).toFixed(0);
+  console.log(`version       ${version}`);
   console.log(`source        ${SOURCE} (${(Buffer.byteLength(source) / 1024).toFixed(0)} KB)`);
   console.log(`wallpaper     ${imgKb} KB from ${wallpaper.origin}`);
   console.log(`output        ${OUTPUT} (${outKb} KB)`);
   console.log("checks        metadata header, balanced braces, embedded image: pass");
 }
 
-main();
+main().catch((error) => {
+  console.error(error?.stack ?? String(error));
+  process.exitCode = 1;
+});

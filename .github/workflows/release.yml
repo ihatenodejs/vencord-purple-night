@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build and verify theme
+        run: |
+          bun run build
+          bun run check:sync
+          bun run test
+
+      - name: Release with semantic-release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: npx semantic-release
+
+      - name: Back-sync main into dev
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          if ! git ls-remote --exit-code --heads origin dev >/dev/null 2>&1; then
+            echo "No dev branch on origin; skipping back-sync."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main dev
+
+          if [ "$(git rev-parse origin/main)" = "$(git merge-base origin/main origin/dev)" ]; then
+            echo "dev already includes origin/main."
+            exit 0
+          fi
+
+          git checkout -B dev origin/dev
+          if git merge --no-edit origin/main; then
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dev || \
+              echo "Direct push to dev blocked; open a sync PR manually or via RELEASE_TOKEN."
+          else
+            git merge --abort || true
+            echo "Merge conflict syncing main into dev; resolve manually."
+          fi
